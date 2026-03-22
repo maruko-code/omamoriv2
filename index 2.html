@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>御守り 🧧</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--pk:#e8849a;--pk-l:#fde8ec;--pk-ll:#fff5f7;--lv:#c5b8f0;--lv-l:#ede8fd;--mt:#a8d8bf;--mt-l:#e8f8ef;--cr:#fdf6f0;--ww:#fffaf8;--tx:#4a3030;--txl:#9a7a7a;--txm:#c4a0a0;--bd:#f0dde0;--sh:rgba(232,132,154,0.12);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Zen Maru Gothic',sans-serif;background:var(--cr);color:var(--tx);height:100vh;overflow:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 15% 15%,rgba(249,198,208,0.25) 0%,transparent 45%),radial-gradient(circle at 85% 85%,rgba(197,184,240,0.2) 0%,transparent 45%);pointer-events:none;z-index:0;}
+#login-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fde8ec,#ede8fd,#e8f8ef);z-index:1000;padding:1rem;}
+.lcard{background:white;border-radius:1.5rem;padding:2.5rem 2rem;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(232,132,154,0.2);text-align:center;position:relative;overflow:hidden;}
+.lcard::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#f9c6d0,#c5b8f0,#a8d8bf);}
+.llogo{font-size:3rem;margin-bottom:.4rem;}.ltitle{font-family:'Noto Serif JP',serif;font-size:1.8rem;color:var(--pk);letter-spacing:.2em;margin-bottom:.3rem;}.lsub{color:var(--txl);font-size:.82rem;margin-bottom:1.8rem;}
+.lform{display:flex;flex-direction:column;gap:.9rem;}.lg{text-align:left;}.lg label{font-size:.78rem;color:var(--txl);display:block;margin-bottom:.35rem;}
+.li{width:100%;padding:.7rem .9rem;border:2px solid var(--bd);border-radius:.9rem;font-family:'Zen Maru Gothic',sans-serif;font-size:.9rem;color:var(--tx);background:var(--ww);outline:none;transition:border-color .2s;}.li:focus{border-color:var(--pk);}
+.lbtn{padding:.8rem;background:linear-gradient(135deg,var(--pk),#c06080);color:white;border:none;border-radius:.9rem;font-family:'Zen Maru Gothic',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s;margin-top:.3rem;}.lbtn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(232,132,154,.4);}
+.lerr{color:#e05070;font-size:.8rem;margin-top:.4rem;display:none;}.linv{margin-top:1.3rem;padding-top:1.3rem;border-top:1px solid var(--bd);}.linv p{font-size:.78rem;color:var(--txm);margin-bottom:.5rem;}
+.lcopy{padding:.5rem 1rem;background:var(--lv-l);color:var(--tx);border:1px solid var(--lv);border-radius:.7rem;font-family:'Zen Maru Gothic',sans-serif;font-size:.8rem;cursor:pointer;}.lcopy:hover{background:var(--lv);}
+#app{display:none;height:100vh;position:relative;z-index:1;}.layout{display:flex;height:100vh;}
+.sidebar{width:210px;min-width:210px;background:white;border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:1.2rem .9rem;gap:.35rem;box-shadow:2px 0 12px var(--sh);z-index:10;overflow-y:auto;}
+.sb-head{text-align:center;padding-bottom:1rem;border-bottom:1px solid var(--bd);margin-bottom:.4rem;}
+.sb-avatar{width:52px;height:52px;border-radius:50%;margin:0 auto .5rem;display:flex;align-items:center;justify-content:center;font-size:1.6rem;background:linear-gradient(135deg,var(--pk-l),var(--lv-l));border:2px solid var(--bd);cursor:pointer;transition:transform .2s;overflow:hidden;}.sb-avatar:hover{transform:scale(1.05);}
+.sb-avatar img,.mav img,.pav img,.dav2 img,.cmsgav img,.catav-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
+.sb-name{font-size:.85rem;font-weight:700;color:var(--tx);}.sb-edit-hint{font-size:.68rem;color:var(--txm);margin-top:.2rem;}
+.nav{display:flex;align-items:center;gap:.6rem;padding:.65rem .85rem;border-radius:.85rem;cursor:pointer;transition:all .2s;font-size:.85rem;color:var(--txl);border:2px solid transparent;position:relative;}.nav:hover{background:var(--pk-l);color:var(--pk);}.nav.active{background:linear-gradient(135deg,var(--pk-l),var(--lv-l));color:var(--pk);border-color:rgba(232,132,154,.3);font-weight:700;}
+.nav-ic{font-size:1.1rem;}.nav-badge{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);background:var(--pk);color:white;font-size:.65rem;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;}
+.sb-sec{font-size:.68rem;color:var(--txm);padding:.4rem .85rem .2rem;letter-spacing:.05em;}.sb-bottom{margin-top:auto;padding-top:.8rem;border-top:1px solid var(--bd);}
+.pp{display:flex;align-items:center;gap:.5rem;padding:.55rem .75rem;background:var(--mt-l);border-radius:.75rem;font-size:.75rem;color:var(--txl);}.dot{width:7px;height:7px;border-radius:50%;background:#4caf8a;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}.page{display:none;flex-direction:column;height:100%;}.page.active{display:flex;}
+.ph{padding:1rem 1.3rem;background:white;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:.6rem;}.ph h2{font-family:'Noto Serif JP',serif;font-size:1rem;color:var(--tx);}
+.talk-layout{display:flex;flex:1;overflow:hidden;}
+.rooms-panel{width:180px;min-width:180px;border-right:1px solid var(--bd);background:var(--ww);display:flex;flex-direction:column;}
+.rooms-hdr{padding:.8rem 1rem;font-size:.78rem;font-weight:700;color:var(--txl);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;}
+.radd{width:22px;height:22px;border-radius:50%;background:var(--pk-l);border:none;color:var(--pk);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.rooms-list{flex:1;overflow-y:auto;padding:.5rem;}
+.ri{padding:.6rem .8rem;border-radius:.7rem;cursor:pointer;transition:all .2s;font-size:.82rem;color:var(--txl);display:flex;align-items:center;gap:.5rem;}.ri:hover{background:var(--pk-l);color:var(--pk);}.ri.active{background:linear-gradient(135deg,var(--pk-l),var(--lv-l));color:var(--pk);font-weight:700;}
+.chat-area{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.crh{padding:.7rem 1rem;background:white;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:.6rem;}.crn{font-size:.9rem;font-weight:700;color:var(--tx);}
+.chat-msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.85rem;}
+.mw{display:flex;gap:.5rem;align-items:flex-end;}.mw.mine{flex-direction:row-reverse;}
+.mav{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;background:linear-gradient(135deg,var(--pk-l),var(--lv-l));border:1px solid var(--bd);}
+.mbody{display:flex;flex-direction:column;gap:.2rem;max-width:65%;}.mw.mine .mbody{align-items:flex-end;}
+.mname{font-size:.68rem;color:var(--txm);padding:0 .4rem;}
+.mbubble{padding:.65rem .9rem;border-radius:1.1rem;font-size:.88rem;line-height:1.5;word-break:break-word;animation:popIn .25s ease-out;}
+@keyframes popIn{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+.mw.mine .mbubble{background:linear-gradient(135deg,var(--pk),#c06080);color:white;border-bottom-right-radius:.25rem;}
+.mw.theirs .mbubble{background:white;border:1px solid var(--bd);color:var(--tx);border-bottom-left-radius:.25rem;}
+.mmeta{display:flex;align-items:center;gap:.4rem;padding:0 .4rem;}.mtime{font-size:.65rem;color:var(--txm);}.mread{font-size:.65rem;color:var(--pk);}
+.mimg{max-width:180px;border-radius:.8rem;cursor:pointer;display:block;}
+.chat-bar{padding:.85rem 1rem;background:white;border-top:1px solid var(--bd);display:flex;gap:.6rem;align-items:flex-end;}
+.cta{flex:1;padding:.65rem .9rem;border:2px solid var(--bd);border-radius:1.1rem;font-family:'Zen Maru Gothic',sans-serif;font-size:.88rem;resize:none;outline:none;max-height:100px;background:var(--ww);transition:border-color .2s;line-height:1.4;}.cta:focus{border-color:var(--pk);}
+.ib{width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:transform .2s;flex-shrink:0;}.ib:hover{transform:scale(1.1);}
+.ibatt{background:var(--lv-l);color:var(--txl);}.ibsnd{background:linear-gradient(135deg,var(--pk),#c06080);color:white;}
+.posts-c{flex:1;overflow-y:auto;padding:1.2rem;display:flex;flex-direction:column;gap:1rem;}
+.pcard{background:white;border-radius:1.3rem;overflow:hidden;box-shadow:0 3px 15px var(--sh);border:1px solid var(--bd);animation:fadeUp .35s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.phead{padding:1rem 1.2rem .7rem;display:flex;align-items:center;gap:.7rem;}
+.pav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;background:linear-gradient(135deg,var(--pk-l),var(--lv-l));border:1px solid var(--bd);flex-shrink:0;}
+.pauthor{font-size:.85rem;font-weight:700;color:var(--tx);}.ptime{font-size:.7rem;color:var(--txm);}
+.pimg img{width:100%;max-height:300px;object-fit:cover;display:block;}
+.pbody{padding:.9rem 1.2rem;}.ptxt{font-size:.9rem;line-height:1.65;color:var(--tx);}
+.pacts{padding:.7rem 1.2rem;border-top:1px solid var(--bd);display:flex;gap:1rem;}
+.pact{background:none;border:none;font-size:.8rem;color:var(--txl);cursor:pointer;display:flex;align-items:center;gap:.3rem;font-family:'Zen Maru Gothic',sans-serif;padding:.3rem .5rem;border-radius:.5rem;transition:all .2s;}.pact:hover{background:var(--pk-l);color:var(--pk);}.pact.liked{color:var(--pk);}
+.pfab{position:fixed;bottom:1.5rem;right:1.5rem;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--pk),#c06080);color:white;border:none;font-size:1.4rem;cursor:pointer;box-shadow:0 4px 18px rgba(232,132,154,.5);transition:transform .2s;z-index:20;}.pfab:hover{transform:scale(1.1) rotate(8deg);}
+.dtabs{display:flex;gap:.4rem;padding:.9rem 1.2rem 0;border-bottom:1px solid var(--bd);background:white;}
+.dtab{padding:.5rem 1rem;border-radius:.65rem .65rem 0 0;border:none;font-family:'Zen Maru Gothic',sans-serif;font-size:.82rem;cursor:pointer;background:var(--pk-l);color:var(--txl);transition:all .2s;}.dtab.active{background:linear-gradient(135deg,var(--pk),#c06080);color:white;font-weight:700;}
+.dlist{flex:1;overflow-y:auto;padding:1.2rem;display:flex;flex-direction:column;gap:1rem;}
+.dcard{background:white;border-radius:1.3rem;padding:1.3rem;box-shadow:0 3px 15px var(--sh);border:1px solid var(--bd);animation:fadeUp .35s ease;}
+.dch{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;padding-bottom:.75rem;border-bottom:1px solid var(--bd);}
+.dau{display:flex;align-items:center;gap:.5rem;font-size:.82rem;font-weight:700;color:var(--pk);}
+.dav2{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;}.ddate{font-size:.75rem;color:var(--txm);}
+.dfl{margin-bottom:.65rem;}.dlbl{font-size:.72rem;color:var(--txm);margin-bottom:.2rem;}.dcon{font-size:.87rem;line-height:1.6;padding:.45rem .7rem;background:var(--ww);border-radius:.65rem;border:1px solid var(--bd);}
+.dfab{position:fixed;bottom:1.5rem;right:1.5rem;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--pk),#c06080);color:white;border:none;font-size:1.4rem;cursor:pointer;box-shadow:0 4px 18px rgba(232,132,154,.5);transition:transform .2s;z-index:20;}.dfab:hover{transform:scale(1.1) rotate(8deg);}
+.ann-c{flex:1;overflow-y:auto;padding:1.2rem;display:flex;flex-direction:column;gap:1.2rem;}
+.ann-hero{background:linear-gradient(135deg,#fff0f4,#f0ebff,#e8f8ef);border-radius:1.3rem;padding:1.8rem;text-align:center;border:1px solid var(--bd);}
+.ann-big{font-family:'Noto Serif JP',serif;font-size:3.5rem;color:var(--pk);line-height:1;margin-bottom:.3rem;}.ann-hl{color:var(--txl);font-size:.87rem;}
+.ann-list{display:flex;flex-direction:column;gap:.9rem;}
+.ann-item{background:white;border-radius:1.1rem;padding:1rem 1.3rem;display:flex;align-items:center;gap:1rem;box-shadow:0 3px 12px var(--sh);border:1px solid var(--bd);animation:fadeUp .35s ease;}
+.aiw{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--pk-l),var(--lv-l));display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.ain{flex:1;}.ann-n{font-weight:700;font-size:.92rem;}.ann-d{font-size:.75rem;color:var(--txm);margin-top:.15rem;}
+.ann-cd{text-align:right;}.cdd{font-family:'Noto Serif JP',serif;font-size:1.4rem;color:var(--pk);}.cdl{font-size:.7rem;color:var(--txm);}
+.annadd{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem;background:var(--pk-l);color:var(--pk);border:2px dashed var(--pk);border-radius:1.1rem;font-family:'Zen Maru Gothic',sans-serif;font-size:.87rem;cursor:pointer;transition:all .2s;}.annadd:hover{background:white;border-style:solid;}
+.cat-head{padding:1rem 1.3rem;background:linear-gradient(135deg,#fff0f4,#f0ebff);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:.9rem;}
+.catav{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--lv),var(--pk));display:flex;align-items:center;justify-content:center;font-size:1.8rem;box-shadow:0 3px 12px var(--sh);position:relative;flex-shrink:0;}
+.catlvb{position:absolute;bottom:-3px;right:-3px;background:var(--pk);color:white;font-size:.58rem;font-weight:700;padding:1px 4px;border-radius:.8rem;border:2px solid white;}
+.catinf h3{font-family:'Noto Serif JP',serif;font-size:.95rem;margin-bottom:.15rem;}
+.expbar{height:5px;background:var(--bd);border-radius:3px;width:150px;overflow:hidden;margin-top:.35rem;}.expfill{height:100%;background:linear-gradient(90deg,var(--lv),var(--pk));border-radius:3px;transition:width 1s ease;}.explbl{font-size:.68rem;color:var(--txm);}
+.privb{margin-left:auto;background:var(--mt-l);border:1px solid var(--mt);border-radius:.65rem;padding:.35rem .7rem;font-size:.7rem;color:#4a8a6a;}
+.cmsgs{flex:1;overflow-y:auto;padding:1.2rem;display:flex;flex-direction:column;gap:.9rem;}
+.cmsg{display:flex;gap:.6rem;align-items:flex-start;}
+.cmsgav{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--lv),var(--pk));display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.cbub{max-width:72%;background:white;border:1px solid var(--lv);border-radius:1.1rem;border-top-left-radius:.25rem;padding:.7rem .9rem;font-size:.87rem;line-height:1.6;animation:popIn .25s ease-out;}
+.ubub{align-self:flex-end;max-width:72%;background:linear-gradient(135deg,var(--pk),#c06080);color:white;border-radius:1.1rem;border-bottom-right-radius:.25rem;padding:.7rem .9rem;font-size:.87rem;line-height:1.6;animation:popIn .25s ease-out;}
+.sumc{background:linear-gradient(135deg,var(--lv-l),var(--pk-l));border:1px solid var(--lv);border-radius:.9rem;padding:.7rem .9rem;font-size:.8rem;color:var(--txl);}.sumc strong{color:var(--tx);display:block;margin-bottom:.25rem;}
+.cbar{padding:.85rem 1rem;background:white;border-top:1px solid var(--bd);display:flex;gap:.6rem;align-items:flex-end;}
+.cta2{flex:1;padding:.65rem .9rem;border:2px solid var(--bd);border-radius:1.1rem;font-family:'Zen Maru Gothic',sans-serif;font-size:.88rem;resize:none;outline:none;max-height:100px;background:var(--ww);transition:border-color .2s;}.cta2:focus{border-color:var(--lv);}
+.csnd{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--lv),#9070d0);color:white;border:none;font-size:1.1rem;cursor:pointer;transition:transform .2s;flex-shrink:0;}.csnd:hover{transform:scale(1.1);}
+.typw{display:flex;gap:4px;align-items:center;padding:.4rem 0;}.td{width:6px;height:6px;border-radius:50%;background:var(--lv);animation:tb 1s infinite;}.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.stc{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1.5rem;}
+.sts{background:white;border-radius:1.3rem;padding:1.3rem;box-shadow:0 3px 15px var(--sh);border:1px solid var(--bd);}
+.sts h3{font-family:'Noto Serif JP',serif;font-size:.95rem;color:var(--tx);margin-bottom:1rem;padding-bottom:.7rem;border-bottom:1px solid var(--bd);}
+.avpick{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem;}
+.avopt{width:44px;height:44px;border-radius:50%;border:2px solid var(--bd);background:var(--ww);display:flex;align-items:center;justify-content:center;font-size:1.4rem;cursor:pointer;transition:all .15s;}.avopt:hover,.avopt.sel{border-color:var(--pk);background:var(--pk-l);}
+.custav{display:flex;gap:.5rem;align-items:center;margin-bottom:1rem;}
+.custav input{flex:1;padding:.55rem .8rem;border:2px solid var(--bd);border-radius:.75rem;font-family:'Zen Maru Gothic',sans-serif;font-size:1rem;outline:none;text-align:center;}.custav input:focus{border-color:var(--pk);}
+.stsave{width:100%;padding:.75rem;background:linear-gradient(135deg,var(--pk),#c06080);color:white;border:none;border-radius:.9rem;font-family:'Zen Maru Gothic',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:transform .2s;}.stsave:hover{transform:translateY(-1px);}
+.ntog{display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;}.ntog label:first-child{font-size:.87rem;color:var(--tx);}
+.tsw{position:relative;width:44px;height:24px;}.tsw input{opacity:0;width:0;height:0;}
+.tsl{position:absolute;inset:0;background:var(--bd);border-radius:12px;cursor:pointer;transition:.3s;}.tsl:before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s;}
+.tsw input:checked+.tsl{background:var(--pk);}.tsw input:checked+.tsl:before{transform:translateX(20px);}
+.moverlay{position:fixed;inset:0;background:rgba(74,48,48,.3);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:1rem;}.moverlay.open{display:flex;}
+.modal{background:white;border-radius:1.3rem;padding:1.8rem;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(74,48,48,.18);animation:mIn .28s ease-out;}
+@keyframes mIn{from{opacity:0;transform:scale(.92) translateY(16px)}to{opacity:1;transform:none}}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.3rem;}.mtit{font-family:'Noto Serif JP',serif;font-size:1rem;color:var(--pk);}
+.mcl{width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);background:var(--ww);cursor:pointer;font-size:.95rem;}
+.mf{margin-bottom:.9rem;}.mf label{font-size:.78rem;color:var(--txl);display:block;margin-bottom:.35rem;}
+.mf input,.mf textarea{width:100%;padding:.6rem .85rem;border:2px solid var(--bd);border-radius:.75rem;font-family:'Zen Maru Gothic',sans-serif;font-size:.87rem;color:var(--tx);background:var(--ww);outline:none;transition:border-color .2s;}.mf input:focus,.mf textarea:focus{border-color:var(--pk);}
+.mf textarea{resize:vertical;min-height:70px;}
+.msub{width:100%;padding:.8rem;background:linear-gradient(135deg,var(--pk),#c06080);color:white;border:none;border-radius:.9rem;font-family:'Zen Maru Gothic',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:.4rem;transition:transform .2s;}.msub:hover{transform:translateY(-1px);}
+.irow{display:flex;gap:.4rem;flex-wrap:wrap;}.ibtn{padding:.35rem .55rem;font-size:1.2rem;border:2px solid var(--bd);border-radius:.45rem;background:var(--ww);cursor:pointer;transition:all .15s;}.ibtn.sel,.ibtn:hover{border-color:var(--pk);background:var(--pk-l);}
+.est{text-align:center;padding:2.5rem 1rem;color:var(--txm);font-size:.88rem;}.estic{font-size:2.5rem;margin-bottom:.5rem;}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--tx);color:white;padding:.65rem 1.3rem;border-radius:2rem;font-size:.82rem;z-index:9999;transition:transform .3s ease;white-space:nowrap;}.toast.show{transform:translateX(-50%) translateY(0);}
+.ipv{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:none;align-items:center;justify-content:center;}.ipv.open{display:flex;}.ipv img{max-width:92vw;max-height:92vh;border-radius:.5rem;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-thumb{background:var(--pk);border-radius:2px;}
+@media(max-width:640px){.sidebar{width:56px;min-width:56px;padding:.9rem .4rem;}.sb-name,.sb-edit-hint,.nav span:not(.nav-ic),.pp span,.sb-sec{display:none;}.sb-avatar{width:38px;height:38px;font-size:1.1rem;}.nav{justify-content:center;padding:.6rem .4rem;}.nav-ic{font-size:1.3rem;}.pp{justify-content:center;}.privb{display:none;}.rooms-panel{width:130px;min-width:130px;}}
+</style>
+</head>
+<body>
+<div id="login-screen">
+  <div class="lcard">
+    <div class="llogo">🧧</div><div class="ltitle">御守り</div><div class="lsub">ふたりだけの、ひみつの場所</div>
+    <div class="lform">
+      <div class="lg"><label>あなたのなまえ</label><input class="li" id="ln" type="text" placeholder="例：みき" maxlength="20"></div>
+      <div class="lg"><label>合言葉</label><input class="li" id="lp" type="password" placeholder="ふたりで決めた合言葉"></div>
+      <button class="lbtn" onclick="doLogin()">入る 🌸</button>
+      <div class="lerr" id="lerr"></div>
+    </div>
+    <div class="linv"><p>パートナーにも教えてあげよう</p><button class="lcopy" onclick="copyLink()">🔗 招待リンクをコピー</button></div>
+  </div>
+</div>
+<div id="app">
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sb-head">
+        <div class="sb-avatar" id="sb-avatar" onclick="showPage('settings')" title="設定">🐱</div>
+        <div class="sb-name" id="sb-name">…</div>
+        <div class="sb-edit-hint">タップして設定</div>
+      </div>
+      <div class="sb-sec">メニュー</div>
+      <div class="nav active" id="nav-talk" onclick="showPage('talk')"><span class="nav-ic">💬</span><span>トーク</span></div>
+      <div class="nav" id="nav-posts" onclick="showPage('posts')"><span class="nav-ic">📸</span><span>投稿</span><span class="nav-badge" id="badge-posts" style="display:none">0</span></div>
+      <div class="nav" id="nav-diary" onclick="showPage('diary')"><span class="nav-ic">📔</span><span>交換日記</span></div>
+      <div class="nav" id="nav-anniversary" onclick="showPage('anniversary')"><span class="nav-ic">🎀</span><span>記念日</span></div>
+      <div class="nav" id="nav-consult" onclick="showPage('consult')"><span class="nav-ic">🐱</span><span>相談</span></div>
+      <div class="nav" id="nav-settings" onclick="showPage('settings')"><span class="nav-ic">⚙️</span><span>設定</span></div>
+      <div class="sb-bottom"><div class="pp"><div class="dot"></div><span id="sb-partner">相手を待っています…</span></div></div>
+    </div>
+    <div class="main">
+      <!-- TALK -->
+      <div class="page active" id="page-talk">
+        <div class="talk-layout">
+          <div class="rooms-panel">
+            <div class="rooms-hdr"><span>トーク</span><button class="radd" onclick="openAddRoom()">＋</button></div>
+            <div class="rooms-list" id="rooms-list"></div>
+          </div>
+          <div class="chat-area">
+            <div class="crh"><span id="room-icon">💬</span><span class="crn" id="room-name">ルームを選んでください</span></div>
+            <div class="chat-msgs" id="chat-msgs"><div class="est"><div class="estic">💬</div><div>左のルームを選んでね</div></div></div>
+            <div class="chat-bar">
+              <textarea class="cta" id="chat-inp" placeholder="メッセージを入力…" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}" oninput="ar(this)"></textarea>
+              <input type="file" id="img-file" accept="image/*" style="display:none" onchange="sendImg(event)">
+              <button class="ib ibatt" onclick="document.getElementById('img-file').click()">🖼</button>
+              <button class="ib ibsnd" onclick="sendMsg()">➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- POSTS -->
+      <div class="page" id="page-posts">
+        <div class="ph"><span>📸</span><h2>投稿</h2></div>
+        <div class="posts-c" id="posts-list"><div class="est"><div class="estic">📸</div><div>まだ投稿がありません</div></div></div>
+        <button class="pfab" onclick="openPostForm()">✏️</button>
+      </div>
+      <!-- DIARY -->
+      <div class="page" id="page-diary">
+        <div class="dtabs">
+          <button class="dtab active" onclick="switchDTab('all',this)">みんなの</button>
+          <button class="dtab" onclick="switchDTab('mine',this)">わたしの</button>
+          <button class="dtab" onclick="switchDTab('partner',this)">相手の</button>
+        </div>
+        <div class="dlist" id="diary-list"><div class="est"><div class="estic">📔</div><div>まだ日記がありません</div></div></div>
+        <button class="dfab" onclick="openDiary()">✏️</button>
+      </div>
+      <!-- ANNIVERSARY -->
+      <div class="page" id="page-anniversary">
+        <div class="ph"><span>🎀</span><h2>記念日</h2></div>
+        <div class="ann-c">
+          <div class="ann-hero"><div style="font-size:1.8rem;margin-bottom:.4rem">💕</div><div class="ann-big" id="ann-big">---</div><div class="ann-hl" id="ann-hl">記念日を追加しよう</div></div>
+          <div class="ann-list" id="ann-list"></div>
+          <button class="annadd" onclick="openAnnForm()">＋ 記念日を追加する</button>
+        </div>
+      </div>
+      <!-- CONSULT -->
+      <div class="page" id="page-consult">
+        <div class="cat-head">
+          <div class="catav"><span id="cat-emoji">🐱</span><div class="catlvb" id="cat-lv">Lv.1</div></div>
+          <div class="catinf"><h3>みけにゃん ✨</h3><div class="explbl" id="exp-lbl">経験値: 0 / 100</div><div class="expbar"><div class="expfill" id="exp-fill" style="width:0%"></div></div></div>
+          <div class="privb">🔒 あなたの相談は相手に見えません</div>
+        </div>
+        <div class="cmsgs" id="consult-msgs"></div>
+        <div class="cbar">
+          <textarea class="cta2" id="consult-inp" placeholder="みけにゃんに相談する…" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendConsult()}" oninput="ar(this)"></textarea>
+          <button class="csnd" onclick="sendConsult()">➤</button>
+        </div>
+      </div>
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="ph"><span>⚙️</span><h2>設定</h2></div>
+        <div class="stc">
+          <div class="sts">
+            <h3>🐾 アイコンを選ぶ</h3>
+            <!-- 写真アップロード -->
+            <div style="margin-bottom:1rem">
+              <div style="font-size:.78rem;color:var(--txl);margin-bottom:.5rem">📷 写真から選ぶ</div>
+              <div style="display:flex;align-items:center;gap:.8rem">
+                <div id="photo-av-preview" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--pk-l),var(--lv-l));border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:1.6rem;overflow:hidden;flex-shrink:0"></div>
+                <div style="flex:1">
+                  <label style="display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1rem;background:var(--pk-l);color:var(--pk);border:1.5px solid var(--pk);border-radius:.75rem;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s" onmouseover="this.style.background='white'" onmouseout="this.style.background='var(--pk-l)'">
+                    📂 アルバムから選ぶ
+                    <input type="file" id="av-photo-input" accept="image/*" style="display:none" onchange="applyPhotoAv(event)">
+                  </label>
+                  <div style="font-size:.72rem;color:var(--txm);margin-top:.4rem">顔写真などを設定できます</div>
+                </div>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--bd);padding-top:1rem;margin-bottom:.8rem">
+              <div style="font-size:.78rem;color:var(--txl);margin-bottom:.5rem">😊 絵文字から選ぶ</div>
+              <div class="avpick" id="avatar-picker">
+                <div class="avopt sel" onclick="selectAv(this,'🐱')">🐱</div><div class="avopt" onclick="selectAv(this,'🐰')">🐰</div><div class="avopt" onclick="selectAv(this,'🐻')">🐻</div><div class="avopt" onclick="selectAv(this,'🦊')">🦊</div><div class="avopt" onclick="selectAv(this,'🐼')">🐼</div><div class="avopt" onclick="selectAv(this,'🐨')">🐨</div><div class="avopt" onclick="selectAv(this,'🐸')">🐸</div><div class="avopt" onclick="selectAv(this,'🦋')">🦋</div><div class="avopt" onclick="selectAv(this,'🌸')">🌸</div><div class="avopt" onclick="selectAv(this,'🌙')">🌙</div><div class="avopt" onclick="selectAv(this,'⭐')">⭐</div><div class="avopt" onclick="selectAv(this,'🍓')">🍓</div>
+              </div>
+            </div>
+            <div class="custav"><input type="text" id="cust-av" placeholder="好きな絵文字を直接入力" maxlength="2"><button class="ibtn" onclick="applyCustAv()">適用</button></div>
+          </div>
+          <div class="sts"><h3>✏️ 名前を変更</h3><div class="mf"><label>表示名</label><input id="st-name" placeholder="新しい名前を入力"></div></div>
+          <div class="sts">
+            <h3>🔔 通知設定</h3>
+            <div class="ntog"><label>メッセージ通知をオンにする</label><label class="tsw"><input type="checkbox" id="ntog" onchange="toggleNotif(this)"><span class="tsl"></span></label></div>
+            <div style="font-size:.75rem;color:var(--txm);margin-top:.3rem">ブラウザの通知許可が必要です</div>
+          </div>
+          <button class="stsave" onclick="saveSettings()">変更を保存する 🌸</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ROOM MODAL -->
+<div class="moverlay" id="room-modal">
+  <div class="modal">
+    <div class="mhead"><div class="mtit">💬 新しいトークを作る</div><button class="mcl" onclick="document.getElementById('room-modal').classList.remove('open')">✕</button></div>
+    <div class="mf"><label>ルーム名</label><input id="rm-name" placeholder="例：日常, 旅行の計画, ひみつ話"></div>
+    <div class="mf"><label>アイコン</label><div class="irow">
+      <button class="ibtn sel" onclick="pickRI(this,'💬')">💬</button><button class="ibtn" onclick="pickRI(this,'❤️')">❤️</button><button class="ibtn" onclick="pickRI(this,'✈️')">✈️</button><button class="ibtn" onclick="pickRI(this,'🍜')">🍜</button><button class="ibtn" onclick="pickRI(this,'🎮')">🎮</button><button class="ibtn" onclick="pickRI(this,'🌸')">🌸</button><button class="ibtn" onclick="pickRI(this,'🤫')">🤫</button><button class="ibtn" onclick="pickRI(this,'📅')">📅</button>
+    </div></div>
+    <button class="msub" onclick="saveRoom()">作成する</button>
+  </div>
+</div>
+<!-- POST MODAL -->
+<div class="moverlay" id="post-modal">
+  <div class="modal">
+    <div class="mhead"><div class="mtit">📸 投稿する</div><button class="mcl" onclick="document.getElementById('post-modal').classList.remove('open')">✕</button></div>
+    <div class="mf"><label>テキスト</label><textarea id="pf-text" placeholder="今日のこと、気持ち、なんでも…" style="min-height:100px"></textarea></div>
+    <div class="mf"><label>写真（任意）</label><input type="file" id="pf-img" accept="image/*" style="font-size:.82rem;color:var(--txl)"></div>
+    <button class="msub" onclick="savePost()">投稿する 📸</button>
+  </div>
+</div>
+<!-- DIARY MODAL -->
+<div class="moverlay" id="d-modal">
+  <div class="modal">
+    <div class="mhead"><div class="mtit">📔 今日の日記</div><button class="mcl" onclick="closeDiary()">✕</button></div>
+    <div class="mf"><label>📅 日付</label><input type="date" id="df-date"></div>
+    <div class="mf"><label>📝 今日のできごと</label><textarea id="df-event" placeholder="今日は何があった？"></textarea></div>
+    <div class="mf"><label>😊 嬉しかったこと</label><textarea id="df-happy"></textarea></div>
+    <div class="mf"><label>😢 悲しかったこと</label><textarea id="df-sad"></textarea></div>
+    <div class="mf"><label>🎵 今日の気分の曲</label><input id="df-song" placeholder="曲名 / アーティスト"></div>
+    <div class="mf"><label>🎤 好きなフレーズ</label><textarea id="df-phrase"></textarea></div>
+    <div class="mf"><label>💌 相手への一言</label><textarea id="df-msg"></textarea></div>
+    <div class="mf"><label>📎 その他</label><textarea id="df-other"></textarea></div>
+    <button class="msub" onclick="saveDiary()">投稿する 🌸</button>
+  </div>
+</div>
+<!-- ANN MODAL -->
+<div class="moverlay" id="ann-modal">
+  <div class="modal">
+    <div class="mhead"><div class="mtit">🎀 記念日を追加</div><button class="mcl" onclick="closeAnnForm()">✕</button></div>
+    <div class="mf"><label>📌 名前</label><input id="af-name" placeholder="例：付き合った日"></div>
+    <div class="mf"><label>📅 日付</label><input type="date" id="af-date"></div>
+    <div class="mf"><label>🎨 アイコン</label><div class="irow">
+      <button class="ibtn sel" onclick="pickAI(this,'💕')">💕</button><button class="ibtn" onclick="pickAI(this,'🎂')">🎂</button><button class="ibtn" onclick="pickAI(this,'🌸')">🌸</button><button class="ibtn" onclick="pickAI(this,'✈️')">✈️</button><button class="ibtn" onclick="pickAI(this,'🍀')">🍀</button><button class="ibtn" onclick="pickAI(this,'⭐')">⭐</button><button class="ibtn" onclick="pickAI(this,'🎉')">🎉</button><button class="ibtn" onclick="pickAI(this,'🏠')">🏠</button>
+    </div></div>
+    <button class="msub" onclick="saveAnn()">追加する 🎀</button>
+  </div>
+</div>
+<div class="ipv" id="img-pv" onclick="this.classList.remove('open')"><img id="pv-img" src="" alt=""></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push, onValue, set, get, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const cfg={apiKey:"AIzaSyC--9ipNEDCB6iL-qd5JBcRjbuYPMQdqZw",authDomain:"omamori-bd8fc.firebaseapp.com",databaseURL:"https://omamori-bd8fc-default-rtdb.firebaseio.com",projectId:"omamori-bd8fc",storageBucket:"omamori-bd8fc.firebasestorage.app",messagingSenderId:"995803710919",appId:"1:995803710919:web:5426c7c59742c290e305e2"};
+const fbApp=initializeApp(cfg);const db=getDatabase(fbApp);
+const PASS='omamori2024';
+let me=null,partner=null,myAv='🐱',selRAv='💬',selAAv='💕',selAvVal='🐱',currentRoom=null,dTab='all',consultHist=[],catData={level:1,exp:0},catInited=false,notifOn=false,unsubMsgs=null;
+
+window.doLogin=async function(){
+  const name=document.getElementById('ln').value.trim(),pass=document.getElementById('lp').value.trim(),err=document.getElementById('lerr');
+  if(!name){err.style.display='block';err.textContent='なまえを入力してください 🌸';return;}
+  if(pass!==PASS){err.style.display='block';err.textContent='合言葉が違います 🐱';return;}
+  err.style.display='none';me=name;sessionStorage.setItem('omamori_me',me);await startApp();
+};
+window.copyLink=function(){navigator.clipboard.writeText(location.href).then(()=>toast('リンクをコピーしました 🔗'));};
+
+async function startApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  const ps=await get(ref(db,`profiles/${me}`));
+  if(ps.val()){myAv=ps.val().avatar||'🐱';selAvVal=myAv;const dn=ps.val().displayName||me;document.getElementById('st-name').value=dn;}
+  await set(ref(db,`users/${me}`),{name:me,ts:Date.now()});
+  updateSBProf();
+  onValue(ref(db,'users'),snap=>{const u=snap.val()||{};const o=Object.keys(u).filter(x=>x!==me);partner=o[0]||null;document.getElementById('sb-partner').textContent=partner?partner+' 💕':'相手を待っています…';});
+  onValue(ref(db,'cat'),snap=>{if(snap.val()){catData=snap.val();updateCatUI();}});
+  onValue(ref(db,`consult/${me}`),snap=>{consultHist=snap.val()?Object.values(snap.val()).sort((a,b)=>a.ts-b.ts):[];});
+  initRooms();listenDiaries();listenAnn();listenPosts();
+}
+function updateSBProf(){
+  const el=document.getElementById('sb-avatar');
+  if(myAv&&myAv.startsWith('data:')){el.innerHTML=`<img src="${myAv}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;}
+  else{el.textContent=myAv||'🐱';}
+  document.getElementById('sb-name').textContent=me;
+  updatePhotoPreview(myAv||'🐱');
+}
+
+window.showPage=function(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav').forEach(v=>v.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  document.getElementById('nav-'+n).classList.add('active');
+  if(n==='consult'&&!catInited)initConsult();
+  if(n==='posts')renderPosts();
+  if(n==='diary')renderDiaries(dTab);
+  if(n==='anniversary')renderAnn();
+};
+
+window.selectAv=function(el,e){selAvVal=e;document.querySelectorAll('.avopt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');updatePhotoPreview(e);};
+window.applyCustAv=function(){const v=document.getElementById('cust-av').value.trim();if(v){selAvVal=v;document.querySelectorAll('.avopt').forEach(x=>x.classList.remove('sel'));updatePhotoPreview(v);toast('アイコンを設定しました');}};
+window.applyPhotoAv=function(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');
+      c.width=200;c.height=200;
+      const ctx=c.getContext('2d');
+      const size=Math.min(img.width,img.height);
+      const sx=(img.width-size)/2,sy=(img.height-size)/2;
+      ctx.drawImage(img,sx,sy,size,size,0,0,200,200);
+      selAvVal=c.toDataURL('image/jpeg',.85);
+      updatePhotoPreview(selAvVal);
+      document.querySelectorAll('.avopt').forEach(x=>x.classList.remove('sel'));
+      toast('写真を設定しました 📷');
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+function updatePhotoPreview(val){
+  const el=document.getElementById('photo-av-preview');
+  if(val.startsWith('data:')){el.innerHTML=`<img src="${val}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;}
+  else{el.textContent=val;}
+}
+function renderAv(val,size='30px'){
+  if(val&&val.startsWith('data:')){return `<img src="${val}" style="width:${size};height:${size};object-fit:cover;border-radius:50%;display:block">`;}
+  return val||'🐱';
+}
+window.saveSettings=async function(){
+  const nn=document.getElementById('st-name').value.trim()||me;
+  myAv=selAvVal;
+  await set(ref(db,`profiles/${me}`),{avatar:myAv,displayName:nn,ts:Date.now()});
+  updateSBProf();toast('設定を保存しました 🌸');
+};
+window.toggleNotif=async function(el){
+  if(el.checked){if('Notification' in window){const p=await Notification.requestPermission();if(p==='granted'){notifOn=true;toast('通知をオンにしました 🔔');}else{el.checked=false;toast('ブラウザで通知を許可してください');}}}else{notifOn=false;}
+};
+function sendNotif(title,body){if(notifOn&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){new Notification(title,{body});}}
+
+function initRooms(){
+  onValue(ref(db,'rooms'),snap=>{
+    const data=snap.val()||{};const list=document.getElementById('rooms-list');list.innerHTML='';
+    const rooms=Object.entries(data).sort((a,b)=>a[1].ts-b[1].ts);
+    if(rooms.length===0){list.innerHTML='<div style="padding:.8rem;font-size:.78rem;color:var(--txm);text-align:center">「＋」でトークを作ろう</div>';return;}
+    rooms.forEach(([rid,room])=>{
+      const el=document.createElement('div');el.className='ri'+(currentRoom===rid?' active':'');el.dataset.rid=rid;
+      el.innerHTML=`<span>${room.icon||'💬'}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${room.name}</span>`;
+      el.onclick=()=>selectRoom(rid,room);list.appendChild(el);
+    });
+    if(!currentRoom&&rooms.length>0)selectRoom(rooms[0][0],rooms[0][1]);
+  });
+}
+
+function selectRoom(rid,room){
+  currentRoom=rid;
+  document.querySelectorAll('.ri').forEach(el=>el.classList.toggle('active',el.dataset.rid===rid));
+  document.getElementById('room-name').textContent=room.name;
+  document.getElementById('room-icon').textContent=room.icon||'💬';
+  loadRoomMsgs(rid);markRead(rid);
+}
+
+function loadRoomMsgs(rid){
+  if(unsubMsgs)unsubMsgs();
+  const c=document.getElementById('chat-msgs');c.innerHTML='';
+  unsubMsgs=onValue(ref(db,`messages/${rid}`),snap=>{
+    const data=snap.val();
+    if(!data){c.innerHTML='<div class="est"><div class="estic">💬</div><div>最初のメッセージを送ってみよう</div></div>';return;}
+    const list=Object.entries(data).map(([k,v])=>({id:k,...v})).sort((a,b)=>a.ts-b.ts);
+    const atBot=c.scrollHeight-c.scrollTop-c.clientHeight<60;
+    c.innerHTML='';
+    list.forEach(m=>{
+      const mine=m.sender===me;const av=m.senderProfile?.avatar||'🐱';
+      const w=document.createElement('div');w.className='mw '+(mine?'mine':'theirs');
+      const mavEl=document.createElement('div');mavEl.className='mav';
+      mavEl.innerHTML=renderAv(av,'30px');
+      const body=document.createElement('div');body.className='mbody';
+      const nm=document.createElement('div');nm.className='mname';nm.textContent=m.sender;
+      const bub=document.createElement('div');bub.className='mbubble';
+      if(m.type==='image'){const img=document.createElement('img');img.className='mimg';img.src=m.content;img.onclick=()=>{document.getElementById('pv-img').src=m.content;document.getElementById('img-pv').classList.add('open');};bub.appendChild(img);}
+      else{bub.textContent=m.content;}
+      const meta=document.createElement('div');meta.className='mmeta';
+      const tm=document.createElement('span');tm.className='mtime';tm.textContent=fmt(m.ts);meta.appendChild(tm);
+      if(mine&&m.readBy&&Object.keys(m.readBy).some(u=>u!==me)){const rd=document.createElement('span');rd.className='mread';rd.textContent='既読';meta.appendChild(rd);}
+      body.appendChild(nm);body.appendChild(bub);body.appendChild(meta);
+      w.appendChild(mavEl);w.appendChild(body);c.appendChild(w);
+      if(!mine&&m.ts>Date.now()-4000)sendNotif('御守り 🧧',m.sender+': '+(m.type==='image'?'📷 写真':m.content));
+    });
+    if(atBot||list[list.length-1]?.sender===me)c.scrollTop=c.scrollHeight;
+    markRead(rid);
+  });
+}
+
+async function markRead(rid){
+  const snap=await get(ref(db,`messages/${rid}`));const data=snap.val();if(!data)return;
+  const updates={};
+  Object.entries(data).forEach(([k,m])=>{if(m.sender!==me&&(!m.readBy||!m.readBy[me]))updates[`messages/${rid}/${k}/readBy/${me}`]=true;});
+  if(Object.keys(updates).length>0)update(ref(db),updates);
+}
+
+window.sendMsg=async function(){
+  if(!currentRoom){toast('トークルームを選んでください');return;}
+  const inp=document.getElementById('chat-inp');const text=inp.value.trim();if(!text)return;
+  inp.value='';inp.style.height='auto';
+  const ps=await get(ref(db,`profiles/${me}`));const prof=ps.val()||{};
+  await push(ref(db,`messages/${currentRoom}`),{sender:me,content:text,type:'text',ts:Date.now(),senderProfile:{avatar:prof.avatar||myAv}});
+};
+window.sendImg=async function(e){
+  if(!currentRoom){toast('トークルームを選んでください');return;}
+  const file=e.target.files[0];if(!file)return;
+  const data=await compImg(file);
+  const ps=await get(ref(db,`profiles/${me}`));const prof=ps.val()||{};
+  await push(ref(db,`messages/${currentRoom}`),{sender:me,content:data,type:'image',ts:Date.now(),senderProfile:{avatar:prof.avatar||myAv}});
+  e.target.value='';
+};
+window.openAddRoom=function(){selRAv='💬';document.querySelectorAll('#room-modal .ibtn').forEach((b,i)=>b.classList.toggle('sel',i===0));document.getElementById('rm-name').value='';document.getElementById('room-modal').classList.add('open');};
+window.pickRI=function(btn,ic){selRAv=ic;document.querySelectorAll('#room-modal .ibtn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');};
+window.saveRoom=async function(){
+  const name=document.getElementById('rm-name').value.trim();if(!name){toast('ルーム名を入力してください');return;}
+  await push(ref(db,'rooms'),{name,icon:selRAv,ts:Date.now()});
+  document.getElementById('room-modal').classList.remove('open');toast('トークルームを作りました 💬');
+};
+
+let postsData={};
+function listenPosts(){onValue(ref(db,'posts'),snap=>{postsData=snap.val()||{};const myLS=parseInt(sessionStorage.getItem('posts_seen')||'0');const nc=Object.values(postsData).filter(p=>p.sender!==me&&p.ts>myLS).length;const b=document.getElementById('badge-posts');b.style.display=nc>0?'flex':'none';b.textContent=nc;if(document.getElementById('page-posts').classList.contains('active'))renderPosts();});}
+
+async function renderPosts(){
+  sessionStorage.setItem('posts_seen',Date.now());document.getElementById('badge-posts').style.display='none';
+  const c=document.getElementById('posts-list');const entries=Object.entries(postsData).sort((a,b)=>b[1].ts-a[1].ts);
+  if(entries.length===0){c.innerHTML='<div class="est"><div class="estic">📸</div><div>まだ投稿がありません<br>✏️ ボタンで投稿してみよう</div></div>';return;}
+  c.innerHTML='';
+  for(const [pid,post] of entries){
+    const ps=await get(ref(db,`profiles/${post.sender}`));const prof=ps.val()||{};const av=prof.avatar||'🐱';
+    const likes=post.likes?Object.keys(post.likes).length:0;const iLiked=post.likes&&post.likes[me];
+    const card=document.createElement('div');card.className='pcard';
+    const avHtml=av.startsWith('data:')?`<img src="${av}" style="width:36px;height:36px;object-fit:cover;border-radius:50%">`:`<span>${av}</span>`;
+    card.innerHTML=`<div class="phead"><div class="pav">${avHtml}</div><div><div class="pauthor">${post.sender}</div><div class="ptime">${fmtFull(post.ts)}</div></div></div>${post.img?`<div class="pimg"><img src="${post.img}" onclick="document.getElementById('pv-img').src=this.src;document.getElementById('img-pv').classList.add('open')"></div>`:''}${post.text?`<div class="pbody"><div class="ptxt">${post.text}</div></div>`:''}<div class="pacts"><button class="pact${iLiked?' liked':''}" onclick="toggleLike('${pid}')">${iLiked?'❤️':'🤍'} ${likes}</button></div>`;
+    c.appendChild(card);
+  }
+}
+window.openPostForm=function(){document.getElementById('pf-text').value='';document.getElementById('pf-img').value='';document.getElementById('post-modal').classList.add('open');};
+window.savePost=async function(){
+  const text=document.getElementById('pf-text').value.trim();const imgFile=document.getElementById('pf-img').files[0];
+  if(!text&&!imgFile){toast('テキストか写真を入れてください');return;}
+  const ps=await get(ref(db,`profiles/${me}`));const prof=ps.val()||{};
+  const entry={sender:me,text,ts:Date.now(),senderProfile:{avatar:prof.avatar||myAv}};
+  if(imgFile){entry.img=await compImg(imgFile);}
+  await push(ref(db,'posts'),entry);document.getElementById('post-modal').classList.remove('open');toast('投稿しました 📸');
+};
+window.toggleLike=async function(pid){
+  const snap=await get(ref(db,`posts/${pid}/likes/${me}`));
+  if(snap.val())await set(ref(db,`posts/${pid}/likes/${me}`),null);
+  else await set(ref(db,`posts/${pid}/likes/${me}`),true);
+  renderPosts();
+};
+
+function listenDiaries(){onValue(ref(db,'diaries'),()=>{if(document.getElementById('page-diary').classList.contains('active'))renderDiaries(dTab);});}
+window.switchDTab=function(tab,btn){dTab=tab;document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderDiaries(tab);};
+async function renderDiaries(tab){
+  const snap=await get(ref(db,'diaries'));const data=snap.val();const c=document.getElementById('diary-list');
+  if(!data){c.innerHTML='<div class="est"><div class="estic">📔</div><div>まだ日記がありません</div></div>';return;}
+  let entries=Object.values(data).sort((a,b)=>b.ts-a.ts);
+  if(tab==='mine')entries=entries.filter(e=>e.author===me);
+  if(tab==='partner')entries=entries.filter(e=>e.author!==me);
+  c.innerHTML='';
+  for(const e of entries){
+    const ps=await get(ref(db,`profiles/${e.author}`));const prof=ps.val()||{};const av=prof.avatar||'🐱';
+    const card=document.createElement('div');card.className='dcard';
+    const avHtml=av.startsWith('data:')?`<img src="${av}" style="width:26px;height:26px;object-fit:cover;border-radius:50%">`:`<span>${av}</span>`;
+    card.innerHTML=`<div class="dch"><div class="dau"><div class="dav2">${avHtml}</div>${e.author}</div><div class="ddate">📅 ${e.date||''}</div></div>${e.event?`<div class="dfl"><div class="dlbl">📝 今日のできごと</div><div class="dcon">${e.event}</div></div>`:''} ${e.happy?`<div class="dfl"><div class="dlbl">😊 嬉しかったこと</div><div class="dcon">${e.happy}</div></div>`:''} ${e.sad?`<div class="dfl"><div class="dlbl">😢 悲しかったこと</div><div class="dcon">${e.sad}</div></div>`:''} ${e.song?`<div class="dfl"><div class="dlbl">🎵 今日の気分の曲</div><div class="dcon">♪ ${e.song}${e.phrase?`<br><em style="color:var(--txl)">「${e.phrase}」</em>`:''}</div></div>`:''} ${e.msg?`<div class="dfl"><div class="dlbl">💌 相手への一言</div><div class="dcon" style="color:var(--pk)">${e.msg}</div></div>`:''} ${e.other?`<div class="dfl"><div class="dlbl">📎 その他</div><div class="dcon">${e.other}</div></div>`:''}`;
+    c.appendChild(card);
+  }
+}
+window.openDiary=async function(){const snap=await get(ref(db,'diaryTurn'));const turn=snap.val();const ds=await get(ref(db,'diaries'));if(ds.val()&&turn&&turn!==me){toast('今は '+turn+' の番です 📔');return;}document.getElementById('df-date').value=new Date().toISOString().split('T')[0];document.getElementById('d-modal').classList.add('open');};
+window.closeDiary=function(){document.getElementById('d-modal').classList.remove('open');};
+window.saveDiary=async function(){
+  const entry={author:me,ts:Date.now(),date:document.getElementById('df-date').value,event:document.getElementById('df-event').value,happy:document.getElementById('df-happy').value,sad:document.getElementById('df-sad').value,song:document.getElementById('df-song').value,phrase:document.getElementById('df-phrase').value,msg:document.getElementById('df-msg').value,other:document.getElementById('df-other').value};
+  await push(ref(db,'diaries'),entry);if(partner)await set(ref(db,'diaryTurn'),partner);closeDiary();
+  ['df-event','df-happy','df-sad','df-song','df-phrase','df-msg','df-other'].forEach(id=>document.getElementById(id).value='');
+  toast('日記を投稿しました 📔');renderDiaries(dTab);
+};
+
+function listenAnn(){onValue(ref(db,'anniversaries'),()=>{if(document.getElementById('page-anniversary').classList.contains('active'))renderAnn();});}
+async function renderAnn(){
+  const snap=await get(ref(db,'anniversaries'));const data=snap.val();const list=document.getElementById('ann-list');list.innerHTML='';
+  if(!data){document.getElementById('ann-big').textContent='---';document.getElementById('ann-hl').textContent='記念日を追加しよう';return;}
+  const anns=Object.values(data).map(a=>({...a,days:daysUntil(a.date)})).sort((a,b)=>a.days-b.days);
+  const first=anns[0];document.getElementById('ann-big').textContent=first.days===0?'今日！🎉':first.days+'日';document.getElementById('ann-hl').textContent=`「${first.name}」まであと`;
+  anns.forEach(a=>{const el=document.createElement('div');el.className='ann-item';el.innerHTML=`<div class="aiw">${a.icon||'💕'}</div><div class="ain"><div class="ann-n">${a.name}</div><div class="ann-d">📅 ${a.date}</div></div><div class="ann-cd"><div class="cdd">${a.days===0?'🎉今日':a.days+'日'}</div><div class="cdl">${a.days===0?'おめでとう！':'あと'}</div></div>`;list.appendChild(el);});
+}
+function daysUntil(s){const now=new Date();now.setHours(0,0,0,0);const t=new Date(s);t.setFullYear(now.getFullYear());t.setHours(0,0,0,0);if(t<now)t.setFullYear(now.getFullYear()+1);return Math.round((t-now)/86400000);}
+window.openAnnForm=function(){selAAv='💕';document.querySelectorAll('#ann-modal .ibtn').forEach((b,i)=>b.classList.toggle('sel',i===0));document.getElementById('ann-modal').classList.add('open');};
+window.closeAnnForm=function(){document.getElementById('ann-modal').classList.remove('open');};
+window.pickAI=function(btn,ic){selAAv=ic;document.querySelectorAll('#ann-modal .ibtn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');};
+window.saveAnn=async function(){const name=document.getElementById('af-name').value.trim();const date=document.getElementById('af-date').value;if(!name||!date){toast('名前と日付を入力してください');return;}await push(ref(db,'anniversaries'),{name,date,icon:selAAv,ts:Date.now()});closeAnnForm();document.getElementById('af-name').value='';document.getElementById('af-date').value='';toast('記念日を追加しました 🎀');};
+
+const CE=['🐱','😸','😺','🐈','🦁','🐯'];
+function initConsult(){
+  catInited=true;updateCatUI();
+  addCB('にゃ〜ん！みけにゃんだよ🐱💕 なんでも相談してにゃ。ここはふたりの秘密のお部屋。あなたの話は相手には見えないから、安心して話してね。');
+  addCB('相談するたびに経験値がたまって、みけにゃんが成長するにゃ🌟 どんなことでも気軽に話しかけてにゃ〜🐾');
+  if(partner){get(ref(db,`summaries/${partner}`)).then(snap=>{const s=snap.val();if(s&&s.text){addCB(`${partner} からこんな相談があったにゃ。ふたりで話してみてにゃ🌸`);const card=document.createElement('div');card.className='sumc';card.innerHTML=`<strong>📝 要約（${partner}より）</strong>${s.text}`;document.getElementById('consult-msgs').appendChild(card);document.getElementById('consult-msgs').scrollTop=9999;}});}
+}
+function updateCatUI(){const max=catData.level*100;document.getElementById('cat-lv').textContent='Lv.'+catData.level;document.getElementById('exp-lbl').textContent=`経験値: ${catData.exp} / ${max}`;document.getElementById('exp-fill').style.width=(catData.exp/max*100)+'%';document.getElementById('cat-emoji').textContent=CE[Math.min(catData.level-1,CE.length-1)];}
+async function gainExp(n){catData.exp+=n;if(catData.exp>=catData.level*100){catData.exp-=catData.level*100;catData.level++;toast('みけにゃんがレベルアップ！🌟 Lv.'+catData.level);}await set(ref(db,'cat'),catData);updateCatUI();}
+function addCB(text){const c=document.getElementById('consult-msgs');const d=document.createElement('div');d.className='cmsg';d.innerHTML=`<div class="cmsgav">🐱</div><div class="cbub">${text}</div>`;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function addUB(text){const c=document.getElementById('consult-msgs');const d=document.createElement('div');d.className='ubub';d.textContent=text;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function showTyping(){const c=document.getElementById('consult-msgs');const d=document.createElement('div');d.className='cmsg';d.id='typing';d.innerHTML=`<div class="cmsgav">🐱</div><div class="cbub"><div class="typw"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>`;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+
+window.sendConsult=async function(){
+  const inp=document.getElementById('consult-inp');const text=inp.value.trim();if(!text)return;
+  inp.value='';inp.style.height='auto';
+  addUB(text);
+  consultHist.push({role:'user',content:text});
+  await push(ref(db,`consult/${me}`),{role:'user',content:text,ts:Date.now()});
+  showTyping();
+  const sys=`あなたは「みけにゃん」という名前の猫のAIカウンセラーです。カップル向けサイト「御守り」に住んでいます。相談者：「${me}」、パートナー：「${partner||'不明'}」。温かく猫らしい口調（文末にたまに「にゃ」）で、気持ちに寄り添い建設的なアドバイスを200字以内、日本語で返してください。`;
+  try{
+    const messages=consultHist.slice(-10).map(m=>({role:m.role,content:m.content}));
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:sys,messages})});
+    const data=await res.json();
+    document.getElementById('typing')?.remove();
+    if(data.error){addCB('ごめんにゃ〜、今ちょっと混んでるにゃ😿 少し待ってからまた話しかけてにゃ。');return;}
+    const reply=data.content?.[0]?.text||'にゃ…うまく聞こえなかったにゃ🐱 もう一度話してにゃ。';
+    addCB(reply);consultHist.push({role:'assistant',content:reply});
+    await push(ref(db,`consult/${me}`),{role:'assistant',content:reply,ts:Date.now()});
+    await gainExp(15);
+    const uc=consultHist.filter(m=>m.role==='user').length;if(uc>0&&uc%3===0)saveSummary();
+  }catch(e){document.getElementById('typing')?.remove();console.error(e);addCB('ごめんにゃ〜、ちょっと調子が悪いにゃ…🐱 もう少ししてから話しかけてにゃ。');}
+};
+async function saveSummary(){
+  const msgs=consultHist.filter(m=>m.role==='user').slice(-6).map(m=>m.content).join('\n');
+  try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:200,messages:[{role:'user',content:`以下の相談内容を、プライバシーに配慮しつつパートナーに伝えるべきエッセンスを1〜2文で要約してください。日本語で。\n\n${msgs}`}]})});const data=await res.json();const text=data.content?.[0]?.text||'';if(text)await set(ref(db,`summaries/${me}`),{text,ts:Date.now()});}catch{}
+}
+
+function compImg(file){return new Promise(res=>{const reader=new FileReader();reader.onload=ev=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const MAX=800;let w=img.width,h=img.height;if(w>MAX){h=h*MAX/w;w=MAX;}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.75));};img.src=ev.target.result;};reader.readAsDataURL(file);});}
+window.ar=function(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';};
+function fmt(ts){const d=new Date(ts);return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');}
+function fmtFull(ts){const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${fmt(ts)}`;}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+const saved=sessionStorage.getItem('omamori_me');
+if(saved){me=saved;startApp();}
+</script>
+</body>
+</html>
